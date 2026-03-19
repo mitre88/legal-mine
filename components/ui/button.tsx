@@ -10,10 +10,14 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variants = {
-  primary: 'bg-blue-600 hover:bg-blue-500 text-white border border-blue-500 shadow-lg shadow-blue-900/20',
-  secondary: 'bg-zinc-800 hover:bg-zinc-700 text-zinc-100 border border-zinc-700',
-  ghost: 'hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100 border border-transparent',
-  destructive: 'bg-red-950 hover:bg-red-900 text-red-400 border border-red-800',
+  primary:
+    'bg-[color:var(--accent-strong)] hover:bg-[color:var(--accent)] text-[#f6f9ff] border border-[color:var(--border-strong)] shadow-[0_14px_30px_-18px_rgba(96,141,233,0.95)]',
+  secondary:
+    'bg-[color:var(--surface-2)] hover:bg-[color:var(--surface-3)] text-[#e8eeff] border border-[color:var(--border-soft)]',
+  ghost:
+    'hover:bg-[color:var(--surface-2)] text-[color:var(--text-muted)] hover:text-[#ecf2ff] border border-transparent',
+  destructive:
+    'bg-[rgba(83,28,42,0.82)] hover:bg-[rgba(96,35,51,0.9)] text-[#ffd8de] border border-[rgba(242,128,149,0.34)]',
 };
 
 const sizes = {
@@ -28,8 +32,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         className={cn(
-          'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-all duration-150',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 focus-visible:ring-offset-zinc-950',
+          'inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-all duration-200',
+          'active:translate-y-[1px]',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ring)] focus-visible:ring-offset-1 focus-visible:ring-offset-[#091224]',
           'disabled:opacity-50 disabled:cursor-not-allowed',
           variants[variant],
           sizes[size],

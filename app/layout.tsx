@@ -14,16 +14,17 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es" className="h-full dark">
-      <body className="min-h-full flex flex-col bg-zinc-950 text-zinc-100 antialiased">
+      <body className="min-h-full flex flex-col text-[color:var(--foreground)] antialiased">
         {children}
         <Toaster
           theme="dark"
           position="bottom-right"
           toastOptions={{
             style: {
-              background: '#18181b',
-              border: '1px solid #3f3f46',
-              color: '#f4f4f5',
+              background: 'rgba(13, 24, 45, 0.92)',
+              border: '1px solid rgba(145, 168, 214, 0.28)',
+              color: '#e8ecf8',
+              backdropFilter: 'blur(12px)',
             },
           }}
         />

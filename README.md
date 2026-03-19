@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LegalMine
 
-## Getting Started
+Plataforma web para análisis de documentos legales con Moonshot AI.
 
-First, run the development server:
+## Variables de entorno
+
+Este proyecto **no pide API key al usuario final**.  
+La API key se configura únicamente del lado servidor.
+
+Configura estas variables:
+
+- `MOONSHOT_API_KEY`: API key privada de Moonshot.
+- `MOONSHOT_MODEL`: ID del modelo de Moonshot (recomendado: `kimi-k2.5`).
+- `MOONSHOT_BASE_URL`: endpoint API (recomendado: `https://api.moonshot.ai/v1`).
+- `STRIPE_SECRET_KEY`: API key secreta de Stripe para crear Checkout Sessions.
+- `STRIPE_PRODUCT_ID`: producto de Stripe con un precio recurrente mensual activo (por defecto `prod_UB74ftGKdK4iWA`).
+
+## Desarrollo local
+
+1. Crea tu archivo de entorno:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Edita `.env.local` con tus valores reales.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. Ejecuta:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install
+npm run dev
+```
 
-## Learn More
+## Deploy (Vercel)
 
-To learn more about Next.js, take a look at the following resources:
+Define las mismas variables en Vercel para `Production`, `Preview` y `Development`:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `MOONSHOT_API_KEY`
+- `MOONSHOT_MODEL`
+- `MOONSHOT_BASE_URL`
+- `STRIPE_SECRET_KEY`
+- `STRIPE_PRODUCT_ID`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Después despliega normalmente (`vercel --prod` o desde Git).

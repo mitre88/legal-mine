@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 export const maxDuration = 30;
+export const runtime = 'nodejs';
 
 export async function POST(req: NextRequest) {
   let body: { base64: string; fileName: string };
@@ -17,13 +18,14 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    // Dynamically import pdf-parse (it has issues with static imports in Next.js App Router)
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const pdfParse = require('pdf-parse');
+    const pdfParse = require('pdf-parse') as (dataBuffer: Buffer) => Promise<{
+      text?: string;
+      numpages?: number;
+    }>;
 
     // Convert base64 back to Buffer
     const buffer = Buffer.from(base64, 'base64');
-
     const result = await pdfParse(buffer);
 
     const text: string = result.text ?? '';

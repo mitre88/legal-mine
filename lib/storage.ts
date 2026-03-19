@@ -2,7 +2,6 @@ import { LegalDocument, DocumentConversation, ChatMessage } from './types';
 
 const DOCUMENTS_KEY = 'legalmine_documents';
 const CONVERSATIONS_KEY = 'legalmine_conversations';
-const API_KEY_KEY = 'legalmine_api_key';
 
 // Documents
 export function getDocuments(): LegalDocument[] {
@@ -65,15 +64,4 @@ export function clearConversation(documentId: string): void {
   if (typeof window === 'undefined') return;
   const conv: DocumentConversation = { documentId, messages: [] };
   localStorage.setItem(`${CONVERSATIONS_KEY}_${documentId}`, JSON.stringify(conv));
-}
-
-// API Key
-export function getApiKey(): string {
-  if (typeof window === 'undefined') return '';
-  return localStorage.getItem(API_KEY_KEY) ?? '';
-}
-
-export function saveApiKey(key: string): void {
-  if (typeof window === 'undefined') return;
-  localStorage.setItem(API_KEY_KEY, key);
 }

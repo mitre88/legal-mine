@@ -1,15 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createKimiClient, CHAT_SYSTEM_PROMPT } from '@/lib/kimi';
 import { ChatMessage } from '@/lib/types';
+import { getMoonshotConfig } from '@/lib/server-config';
 
 export const maxDuration = 60;
 
 export async function POST(req: NextRequest) {
-  const apiKey = req.headers.get('x-api-key');
-  if (!apiKey) {
-    return NextResponse.json({ error: 'API key requerida' }, { status: 401 });
-  }
-
   let body: { message: string; documentContent: string; history: ChatMessage[] };
   try {
     body = await req.json();
@@ -28,6 +24,7 @@ export async function POST(req: NextRequest) {
   const systemPrompt = CHAT_SYSTEM_PROMPT.replace('{document_content}', truncatedDoc);
 
   try {
+    const { apiKey, model } = getMoonshotConfig();
     const client = createKimiClient(apiKey);
 
     // Build message history — last 10 messages max to save tokens
@@ -42,9 +39,8 @@ export async function POST(req: NextRequest) {
     ];
 
     const completion = await client.chat.completions.create({
-      model: 'moonshot-v1-32k',
+      model,
       messages,
-      temperature: 0.2,
     });
 
     const response = completion.choices[0]?.message?.content ?? 'Sin respuesta del modelo.';

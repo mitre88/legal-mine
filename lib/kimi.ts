@@ -1,9 +1,11 @@
 import OpenAI from 'openai';
 
 export function createKimiClient(apiKey: string) {
+  const baseURL = process.env.MOONSHOT_BASE_URL?.trim() || 'https://api.moonshot.ai/v1';
+
   return new OpenAI({
     apiKey,
-    baseURL: 'https://api.moonshot.cn/v1',
+    baseURL,
   });
 }
 

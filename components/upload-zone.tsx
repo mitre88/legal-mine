@@ -5,12 +5,11 @@ import { Upload, FileText, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { LegalDocument, DocumentEntities, DocumentStructure } from '@/lib/types';
-import { getApiKey, saveDocument } from '@/lib/storage';
+import { saveDocument } from '@/lib/storage';
 import { generateId } from '@/lib/utils';
 
 interface UploadZoneProps {
   onDocumentProcessed: (doc: LegalDocument) => void;
-  onOpenSettings: () => void;
 }
 
 type ProcessingStep = 'idle' | 'reading' | 'extracting' | 'mining' | 'done';
@@ -23,7 +22,7 @@ const stepLabels: Record<ProcessingStep, string> = {
   done: 'Completado',
 };
 
-export function UploadZone({ onDocumentProcessed, onOpenSettings }: UploadZoneProps) {
+export function UploadZone({ onDocumentProcessed }: UploadZoneProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [step, setStep] = useState<ProcessingStep>('idle');
   const [fileName, setFileName] = useState('');
@@ -31,14 +30,6 @@ export function UploadZone({ onDocumentProcessed, onOpenSettings }: UploadZonePr
 
   const processFile = useCallback(
     async (file: File) => {
-      const apiKey = getApiKey();
-      if (!apiKey) {
-        toast.error('Configura tu API key primero', {
-          action: { label: 'Configurar', onClick: onOpenSettings },
-        });
-        return;
-      }
-
       if (!file.name.toLowerCase().endsWith('.pdf')) {
         toast.error('Solo se aceptan archivos PDF');
         return;
@@ -83,7 +74,6 @@ export function UploadZone({ onDocumentProcessed, onOpenSettings }: UploadZonePr
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'x-api-key': apiKey,
           },
           body: JSON.stringify({ text, fileName: file.name }),
         });
@@ -120,7 +110,7 @@ export function UploadZone({ onDocumentProcessed, onOpenSettings }: UploadZonePr
         setFileName('');
       }
     },
-    [onDocumentProcessed, onOpenSettings]
+    [onDocumentProcessed]
   );
 
   const handleDrop = useCallback(
@@ -160,11 +150,12 @@ export function UploadZone({ onDocumentProcessed, onOpenSettings }: UploadZonePr
       onDragLeave={handleDragLeave}
       onClick={() => !isProcessing && inputRef.current?.click()}
       className={cn(
-        'relative rounded-2xl border-2 border-dashed p-10 flex flex-col items-center justify-center gap-4',
-        'transition-all duration-200 cursor-pointer select-none',
+        'relative overflow-hidden rounded-[28px] border border-dashed p-8 sm:p-10 flex flex-col items-center justify-center gap-4',
+        'transition-all duration-300 cursor-pointer select-none',
+        'before:pointer-events-none before:absolute before:inset-0 before:bg-[radial-gradient(500px_220px_at_8%_0%,rgba(98,141,235,0.2),transparent_70%)] before:opacity-90',
         isDragging
-          ? 'border-blue-500 bg-blue-500/5 scale-[1.01]'
-          : 'border-zinc-700 hover:border-zinc-600 bg-zinc-900/40 hover:bg-zinc-900/60',
+          ? 'border-[rgba(142,181,255,0.58)] bg-[rgba(27,48,84,0.7)] scale-[1.01]'
+          : 'border-[color:var(--border-soft)] hover:border-[color:var(--border-strong)] bg-[color:var(--surface-1)] hover:bg-[color:var(--surface-2)]',
         isProcessing && 'cursor-default pointer-events-none'
       )}
     >
@@ -177,21 +168,21 @@ export function UploadZone({ onDocumentProcessed, onOpenSettings }: UploadZonePr
       />
 
       {isProcessing ? (
-        <div className="flex flex-col items-center gap-3">
+        <div className="relative flex flex-col items-center gap-3">
           <div className="relative">
-            <div className="w-12 h-12 rounded-2xl bg-blue-600/10 border border-blue-500/20 flex items-center justify-center">
-              <Loader2 className="w-5 h-5 text-blue-400 animate-spin" />
+            <div className="w-12 h-12 rounded-2xl bg-[rgba(71,115,205,0.26)] border border-[rgba(128,164,234,0.44)] flex items-center justify-center shadow-[0_20px_36px_-24px_rgba(106,146,231,0.95)]">
+              <Loader2 className="w-5 h-5 text-[#d0e1ff] animate-spin" />
             </div>
           </div>
           <div className="text-center">
-            <p className="text-zinc-300 font-medium text-sm">{stepLabels[step]}</p>
+            <p className="text-[#e7efff] font-medium text-sm">{stepLabels[step]}</p>
             {fileName && (
-              <p className="text-zinc-600 text-xs mt-1 max-w-xs truncate">{fileName}</p>
+              <p className="text-[color:var(--text-subtle)] text-xs mt-1 max-w-xs truncate">{fileName}</p>
             )}
           </div>
-          <div className="w-48 h-1 bg-zinc-800 rounded-full overflow-hidden">
+          <div className="w-52 h-1.5 bg-[rgba(23,35,61,0.92)] rounded-full overflow-hidden border border-[rgba(128,153,204,0.2)]">
             <div
-              className="h-full bg-blue-500 rounded-full transition-all duration-500"
+              className="h-full bg-[linear-gradient(90deg,#6f9eff,#8ab2ff)] rounded-full transition-all duration-500"
               style={{
                 width:
                   step === 'reading' ? '25%' : step === 'extracting' ? '55%' : step === 'mining' ? '85%' : '100%',
@@ -203,24 +194,26 @@ export function UploadZone({ onDocumentProcessed, onOpenSettings }: UploadZonePr
         <>
           <div
             className={cn(
-              'w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-200',
+              'relative z-10 w-14 h-14 rounded-2xl flex items-center justify-center transition-all duration-200',
               isDragging
-                ? 'bg-blue-600/20 border border-blue-500/40'
-                : 'bg-zinc-800 border border-zinc-700'
+                ? 'bg-[rgba(68,110,198,0.35)] border border-[rgba(143,175,243,0.52)]'
+                : 'bg-[rgba(20,33,57,0.88)] border border-[color:var(--border-soft)]'
             )}
           >
             {isDragging ? (
-              <FileText className="w-5 h-5 text-blue-400" />
+              <FileText className="w-5 h-5 text-[#d4e4ff]" />
             ) : (
-              <Upload className="w-5 h-5 text-zinc-400" />
+              <Upload className="w-5 h-5 text-[#bed2ff]" />
             )}
           </div>
 
-          <div className="text-center space-y-1">
-            <p className="text-zinc-300 font-medium text-sm">
+          <div className="relative z-10 text-center space-y-1">
+            <p className="text-[#e8efff] font-medium text-sm">
               {isDragging ? 'Suelta el PDF aquí' : 'Arrastra un PDF o haz clic para seleccionar'}
             </p>
-            <p className="text-zinc-600 text-xs">Contratos, acuerdos, convenios, poderes notariales...</p>
+            <p className="text-[color:var(--text-subtle)] text-xs">
+              Contratos, acuerdos, convenios, poderes notariales y anexos.
+            </p>
           </div>
         </>
       )}
