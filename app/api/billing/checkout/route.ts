@@ -5,6 +5,7 @@ export const runtime = 'nodejs';
 
 export async function POST(request: NextRequest) {
   const origin = request.nextUrl.origin;
+  const fallbackPaymentLink = process.env.STRIPE_PAYMENT_LINK_URL?.trim();
 
   try {
     const stripe = getStripeClient();
@@ -42,7 +43,37 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.redirect(session.url, { status: 303 });
   } catch (error) {
-    console.error('[stripe-checkout]', error);
-    return NextResponse.redirect(new URL('/suscripcion/cancelada', origin), { status: 303 });
+    const reason = resolveCheckoutErrorReason(error);
+    console.error('[stripe-checkout]', { reason, error });
+
+    if (fallbackPaymentLink) {
+      return NextResponse.redirect(fallbackPaymentLink, { status: 303 });
+    }
+
+    const cancelUrl = new URL('/suscripcion/cancelada', origin);
+    cancelUrl.searchParams.set('reason', reason);
+    return NextResponse.redirect(cancelUrl, { status: 303 });
   }
+}
+
+function resolveCheckoutErrorReason(error: unknown): string {
+  const message = error instanceof Error ? error.message : '';
+
+  if (message.includes('STRIPE_SECRET_KEY')) {
+    return 'missing-secret-key';
+  }
+
+  if (message.includes('No encontré un precio mensual activo')) {
+    return 'missing-monthly-price';
+  }
+
+  if (message.includes('ya no existe en Stripe')) {
+    return 'missing-product';
+  }
+
+  if (message.includes('Stripe no devolvió una URL de checkout')) {
+    return 'missing-checkout-url';
+  }
+
+  return 'checkout-error';
 }

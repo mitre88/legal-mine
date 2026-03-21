@@ -14,6 +14,7 @@ Configura estas variables:
 - `MOONSHOT_BASE_URL`: endpoint API (recomendado: `https://api.moonshot.ai/v1`).
 - `STRIPE_SECRET_KEY`: API key secreta de Stripe para crear Checkout Sessions.
 - `STRIPE_PRODUCT_ID`: producto de Stripe con un precio recurrente mensual activo (por defecto `prod_UB74ftGKdK4iWA`).
+- `STRIPE_PAYMENT_LINK_URL` (opcional): fallback directo a un Payment Link de Stripe si no quieres depender del flujo API.
 
 ## Desarrollo local
 
@@ -41,5 +42,6 @@ Define las mismas variables en Vercel para `Production`, `Preview` y `Developmen
 - `MOONSHOT_BASE_URL`
 - `STRIPE_SECRET_KEY`
 - `STRIPE_PRODUCT_ID`
+- `STRIPE_PAYMENT_LINK_URL` (opcional)
 
 Después despliega normalmente (`vercel --prod` o desde Git).
