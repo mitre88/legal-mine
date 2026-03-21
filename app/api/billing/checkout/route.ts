@@ -67,6 +67,10 @@ function resolveCheckoutErrorReason(error: unknown): string {
     return 'missing-monthly-price';
   }
 
+  if (message.includes('No encontré un precio base para crear mensual')) {
+    return 'missing-price-seed';
+  }
+
   if (message.includes('ya no existe en Stripe')) {
     return 'missing-product';
   }

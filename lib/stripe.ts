@@ -51,7 +51,25 @@ export async function resolveMonthlySubscriptionPrice(
   });
 
   if (!monthlyPrice) {
-    throw new Error(`No encontré un precio mensual activo para ${productId}`);
+    const seedPrice = await resolveSeedPriceForMonthly(stripe, productId, product.default_price);
+    if (!seedPrice) {
+      throw new Error(`No encontré un precio base para crear mensual en ${productId}`);
+    }
+
+    const createdMonthlyPrice = await stripe.prices.create({
+      product: productId,
+      currency: seedPrice.currency,
+      unit_amount: seedPrice.unitAmount,
+      recurring: {
+        interval: 'month',
+      },
+      nickname: 'Mensual auto-generado LegalMine',
+      metadata: {
+        legalmine_auto_generated: 'true',
+      },
+    });
+
+    return createdMonthlyPrice;
   }
 
   return monthlyPrice;
@@ -71,4 +89,50 @@ function extractMonthlyPrice(price: string | Stripe.Price | null | undefined): S
   }
 
   return price;
+}
+
+interface SeedPrice {
+  unitAmount: number;
+  currency: string;
+}
+
+async function resolveSeedPriceForMonthly(
+  stripe: Stripe,
+  productId: string,
+  defaultPrice: string | Stripe.Price | null | undefined
+): Promise<SeedPrice | null> {
+  const defaultSeed = toSeedPrice(defaultPrice);
+  if (defaultSeed) {
+    return defaultSeed;
+  }
+
+  const allPrices = await stripe.prices.list({
+    product: productId,
+    active: true,
+    limit: 100,
+  });
+
+  for (const price of allPrices.data) {
+    const parsed = toSeedPrice(price);
+    if (parsed) {
+      return parsed;
+    }
+  }
+
+  return null;
+}
+
+function toSeedPrice(price: string | Stripe.Price | null | undefined): SeedPrice | null {
+  if (!price || typeof price === 'string' || !price.active) {
+    return null;
+  }
+
+  if (typeof price.unit_amount !== 'number' || price.unit_amount <= 0) {
+    return null;
+  }
+
+  return {
+    unitAmount: price.unit_amount,
+    currency: price.currency,
+  };
 }

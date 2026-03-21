@@ -15,6 +15,11 @@ const reasonCopy: Record<string, { title: string; description: string }> = {
     description:
       'El producto de Stripe no tiene una Price recurrente mensual activa. Crea o activa una price mensual para continuar.',
   },
+  'missing-price-seed': {
+    title: 'No hay precio base para crear mensual',
+    description:
+      'Stripe no encontró un precio base activo en el producto para generar la suscripción mensual automáticamente.',
+  },
   'missing-product': {
     title: 'Producto de Stripe no encontrado',
     description:

@@ -13,7 +13,8 @@ Configura estas variables:
 - `MOONSHOT_MODEL`: ID del modelo de Moonshot (recomendado: `kimi-k2.5`).
 - `MOONSHOT_BASE_URL`: endpoint API (recomendado: `https://api.moonshot.ai/v1`).
 - `STRIPE_SECRET_KEY`: API key secreta de Stripe para crear Checkout Sessions.
-- `STRIPE_PRODUCT_ID`: producto de Stripe con un precio recurrente mensual activo (por defecto `prod_UB74ftGKdK4iWA`).
+- `STRIPE_PRODUCT_ID`: producto de Stripe usado para suscripción (por defecto `prod_UB74ftGKdK4iWA`).
+  Si no existe precio mensual activo, la API intenta crearlo automáticamente usando un precio activo del producto.
 - `STRIPE_PAYMENT_LINK_URL` (opcional): fallback directo a un Payment Link de Stripe si no quieres depender del flujo API.
 
 ## Desarrollo local
