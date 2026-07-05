@@ -1,5 +1,6 @@
 'use client';
 
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, CircleAlert } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
@@ -37,7 +38,7 @@ const reasonCopy: Record<string, { title: string; description: string }> = {
   },
 };
 
-export default function SubscriptionCancelledPage() {
+function SubscriptionCancelledContent() {
   const searchParams = useSearchParams();
   const reason = searchParams.get('reason') || 'checkout-error';
   const errorDetails = reasonCopy[reason] || reasonCopy['checkout-error'];
@@ -88,5 +89,13 @@ export default function SubscriptionCancelledPage() {
         </div>
       </section>
     </main>
+  );
+}
+
+export default function SubscriptionCancelledPage() {
+  return (
+    <Suspense fallback={null}>
+      <SubscriptionCancelledContent />
+    </Suspense>
   );
 }
